@@ -1,0 +1,265 @@
+CREATE DATABASE hostelease;
+USE hostelease;
+
+CREATE TABLE admins(
+admin_id INT PRIMARY KEY AUTO_INCREMENT,
+full_name VARCHAR(100) NOT NULL,
+phone_number VARCHAR(15) NOT NULL,
+email VARCHAR(100) NOT NULL UNIQUE,
+passward VARCHAR(18) NOT NULL UNIQUE
+);
+
+CREATE TABLE students(
+student_id INT PRIMARY KEY AUTO_INCREMENT,
+full_name VARCHAR(100) NOT NULL,
+email VARCHAR(100) NOT NULL UNIQUE,
+passward VARCHAR(18) NOT NULL UNIQUE,
+phone_number VARCHAR(15),
+cnic VARCHAR(15) NOT NULL UNIQUE,
+age INT,
+address text,
+father_name VARCHAR(100),
+father_phone_number VARCHAR(15) NOT NULL,
+admin_id INT,
+FOREIGN KEY (admin_id) REFERENCES admins(admin_id) ON DELETE CASCADE ON UPDATE CASCADE
+);
+
+CREATE TABLE rooms(
+room_id INT PRIMARY KEY AUTO_INCREMENT,
+room_number INT NOT NULL,
+floor_number VARCHAR(100),
+room_type VARCHAR(100) DEFAULT("4 Seater"), -- 1 Seater ,2 Seater, 3 Seater or 4 Seater.
+rent DECIMAL(10,00) NOT NULL,
+status ENUM("Available","Booked"),
+admin_id INT,
+FOREIGN KEY (admin_id) REFERENCES admins(admin_id) ON UPDATE CASCADE ON DELETE CASCADE
+);
+
+
+CREATE TABLE beds(
+bed_id INT PRIMARY KEY AUTO_INCREMENT,
+number INT NOT NULL,
+status ENUM("Available","Booked"),
+room_id INT,
+FOREIGN KEY (room_id) REFERENCES rooms(room_id) ON UPDATE CASCADE ON DELETE CASCADE
+);
+
+
+CREATE TABLE monthly_fees(
+fee_id INT PRIMARY KEY AUTO_INCREMENT,
+month VARCHAR(10) NOT NULL,
+year INT,
+amount DECIMAL(10,2) NOT NULL,
+status ENUM("UnPaid","Half Paid","Paid") DEFAULT("UnPaid")
+);
+
+CREATE TABLE payments_history(
+payment_id INT PRIMARY KEY AUTO_INCREMENT,
+amount_paid DECIMAL(10,2) NOT NULL,
+payment_method ENUM("digitel","cash") DEFAULT("cash"),
+payment_date DATE,
+student_id INT,
+admin_id INT,
+fee_id INT,
+FOREIGN KEY (student_id) REFERENCES students(student_id) ON DELETE CASCADE ON UPDATE CASCADE,
+FOREIGN KEY (admin_id) REFERENCES admins(admin_id) ON DELETE CASCADE ON UPDATE CASCADE,
+FOREIGN KEY (fee_id) REFERENCES monthly_fees(fee_id) ON DELETE CASCADE ON UPDATE CASCADE
+);
+
+CREATE TABLE bookings(
+booking_id INT PRIMARY KEY AUTO_INCREMENT,
+booking_date DATE,
+student_id INT,
+bed_id INT,
+FOREIGN KEY (bed_id) REFERENCES beds(bed_id) ON DELETE CASCADE ON UPDATE CASCADE,
+FOREIGN KEY (student_id) REFERENCES students(student_id) ON UPDATE CASCADE ON DELETE CASCADE
+);
+
+CREATE TABLE meal_menu(
+meal_id INT PRIMARY KEY AUTO_INCREMENT,
+day ENUM("Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"),
+bresdfast VARCHAR(100) NOT NULL,
+lunch VARCHAR(100) NOT NULL,
+dinner VARCHAR(100) NOT NULL,
+spatial_meal VARCHAR(100),
+admin_id INT,
+FOREIGN KEY (admin_id) REFERENCES admins(admin_id) ON UPDATE CASCADE ON DELETE CASCADE
+);
+
+CREATE TABLE notifications(
+notification_id INT PRIMARY KEY AUTO_INCREMENT,
+title VARCHAR(200) NOT NULL,
+message TEXT NOT NULL,
+send_date DATETIME,
+admin_id INT,
+student_id INT,
+FOREIGN KEY (admin_id) REFERENCES admins(admin_id) ON DELETE CASCADE ON UPDATE CASCADE,
+FOREIGN KEY (student_id) REFERENCES students(student_id) ON UPDATE CASCADE ON DELETE CASCADE
+);
+
+
+
+
+
+INSERT INTO admins (full_name, phone_number, email, passward) VALUES
+('Nizamul Haq', '030000000000', '68341@gmail.com', 'admin123'),
+('Muhammad Arif', '03111223344', 'arif@gmail.com', 'admin456'),
+('Khurram Hayat', '03489586844', 'khurram@gmail.com', 'admin789');
+
+SELECT * FROM admins;
+
+
+INSERT INTO students 
+(full_name, email, passward, phone_number, cnic, age, address, father_name, father_phone_number, admin_id) 
+VALUES
+('Abdullah Khan', 'abdullah@gmail.com', 'abdullah123', '03019876543', '15602-1234567-1', 20, 'Chakdara Lower Dir', 'Haji Noor Khan', '03005554411', 1),
+
+('Usman Ali', 'usman@gmail.com', 'usman123', '03123456789', '15602-2234567-2', 21, 'Timergara Lower Dir', 'Ali Rahman', '03119998877', 1),
+
+('Hamza Ahmad', 'hamza@gmail.com', 'hamza123', '03451239876', '15602-3234567-3', 22, 'Dir Upper Dir', 'Ahmad Shah', '03459997766', 2),
+
+('Saad Ullah', 'saad@gmail.com', 'saad123', '03005557788', '15602-4234567-4', 19, 'Chakdara', 'Ullah Dad', '03006665544', 2),
+
+('Bilal Khan', 'bilal@gmail.com', 'bilal123', '03211234567', '15602-5234567-5', 23, 'Malakand', 'Gul Rahman', '03219876543', 3),
+
+('Shahzaib Ali', 'shahzaib@gmail.com', 'shahzaib123', '03331231234', '15602-6234567-6', 20, 'Timergara Dir', 'Ali Khan', '03334445566', 3);
+
+SELECT * FROM students;
+
+INSERT INTO rooms (room_number, floor_number, room_type, rent, status, admin_id) VALUES
+(101, '1st Floor', '4 Seater', 8000.00, 'Available', 1),
+(102, '1st Floor', '2 Seater', 10000.00, 'Booked', 1),
+
+(201, '2nd Floor', '3 Seater', 9000.00, 'Available', 2),
+(202, '2nd Floor', '1 Seater', 15000.00, 'Booked', 2),
+
+(301, '3rd Floor', '4 Seater', 8000.00, 'Available', 3),
+(302, '3rd Floor', '2 Seater', 10000.00, 'Booked', 3);
+
+SELECT * FROM rooms;
+
+
+INSERT INTO beds (number, status, room_id) 
+VALUES
+(1, 'Available', 1),
+(2, 'Available', 1),
+(3, 'Booked', 1),
+(4, 'Available', 1),
+(1, 'Booked', 2),
+(2, 'Booked', 2),
+(1, 'Available', 3),
+(2, 'Booked', 3),
+(3, 'Available', 3),
+(1, 'Booked', 4),
+(1, 'Available', 5),
+(2, 'Available', 5),
+(3, 'Available', 5),
+(4, 'Booked', 5),
+(1, 'Booked', 6),
+(2, 'Available', 6);
+
+
+ALTER TABLE monthly_fees
+ADD student_id INT,
+ADD FOREIGN KEY (student_id) REFERENCES students(student_id) ON DELETE CASCADE ON UPDATE CASCADE;
+
+
+INSERT INTO monthly_fees (month, year, amount, status, student_id)
+ VALUES
+				    ('January', 2026, 8000.00, 'Paid', 1),
+					('February', 2026, 8000.00, 'Paid', 1),
+					('March', 2026, 8000.00, 'UnPaid', 1),
+					('April', 2026, 8000.00, 'UnPaid', 1),
+					('January', 2026, 8000.00, 'Paid', 2),
+					('February', 2026, 8000.00, 'Half Paid', 2),
+					('March', 2026, 8000.00, 'UnPaid', 2),
+					('April', 2026, 8000.00, 'UnPaid', 2),
+					('January', 2026, 8000.00, 'Paid', 3),
+					('February', 2026, 8000.00, 'Paid', 3),
+					('March', 2026, 8000.00, 'Paid', 3),
+					('April', 2026, 8000.00, 'Paid', 3),
+					('January', 2026, 8000.00, 'Paid', 4),
+					('February', 2026, 8000.00, 'UnPaid', 4),
+					('March', 2026, 8000.00, 'UnPaid', 4),
+					('April', 2026, 8000.00, 'Half Paid', 4),
+					('January', 2026, 8000.00, 'Paid', 5),
+					('February', 2026, 8000.00, 'Paid', 5),
+					('March', 2026, 8000.00, 'Half Paid', 5),
+					('April', 2026, 8000.00, 'UnPaid', 5),
+					('January', 2026, 8000.00, 'Paid', 6),
+					('February', 2026, 8000.00, 'UnPaid', 6),
+					('March', 2026, 8000.00, 'UnPaid', 6),
+					('April', 2026, 8000.00, 'UnPaid', 6);
+                    
+                    
+                    
+                    
+INSERT INTO payments_history 
+(amount_paid, payment_method, payment_date, student_id, admin_id, fee_id) 
+VALUES
+(8000.00, 'cash', '2026-01-05', 1, 1, 1),
+(8000.00, 'digitel', '2026-02-06', 1, 1, 2),
+(8000.00, 'cash', '2026-01-07', 2, 1, 5),
+(4000.00, 'digitel', '2026-02-10', 2, 1, 6),
+(8000.00, 'cash', '2026-01-08', 3, 2, 9),
+(8000.00, 'cash', '2026-02-08', 3, 2, 10),
+(8000.00, 'digitel', '2026-03-08', 3, 2, 11),
+(8000.00, 'cash', '2026-04-07', 3, 2, 12),
+(8000.00, 'digitel', '2026-01-09', 4, 2, 13),
+(4000.00, 'cash', '2026-04-15', 4, 2, 16),
+(8000.00, 'cash', '2026-01-10', 5, 3, 17),
+(8000.00, 'digitel', '2026-02-12', 5, 3, 18),
+(4000.00, 'cash', '2026-03-14', 5, 3, 19),
+(8000.00, 'cash', '2026-01-11', 6, 3, 21);
+					  
+
+
+INSERT INTO bookings (booking_date, student_id, bed_id) VALUES
+('2026-01-01', 1, 3),
+('2026-01-03', 2, 5),
+('2026-01-04', 3, 8),
+('2026-01-05', 4, 10),
+('2026-01-06', 5, 14),
+('2026-01-07', 6, 15);
+
+
+INSERT INTO meal_menu (day, bresdfast, lunch, dinner, spatial_meal, admin_id) VALUES
+('Monday', 'Paratha + Tea', 'Chicken Karahi + Rice', 'Daal + Roti', 'Kheer', 1),
+('Tuesday', 'Bread + Omelette', 'Aloo Gosht + Roti', 'Biryani', 'Fruit Salad', 1),
+('Wednesday', 'Halwa Puri', 'Daal Chawal', 'Chicken Pulao', 'Zarda', 2),
+('Thursday', 'Paratha + Chai', 'Vegetable + Roti', 'Beef Karahi', 'Custard', 2),
+('Friday', 'Omelette + Tea', 'Jummah Special Biryani', 'Daal Mash + Roti', 'Ice Cream', 3),
+('Saturday', 'Chana + Roti', 'Chicken Qorma', 'Fried Rice', 'Gulab Jamun', 3),
+('Sunday', 'Paratha + Tea', 'BBQ + Rice', 'Chicken Tikka', 'Special Cake', 1);
+
+
+INSERT INTO notifications (title, message, send_date, admin_id, student_id) VALUES
+('Fee Reminder', 'Your February fee is pending. Please pay before 15th.', '2026-02-12 10:30:00', 1, 2),
+
+('Room Maintenance', 'Room 202 maintenance will be done tomorrow. Please cooperate.', '2026-03-01 09:00:00', 2, 4),
+
+('Meal Update', 'Friday meal updated: Special Biryani and Ice Cream.', '2026-04-03 08:00:00', 3, NULL),
+
+('Important Notice', 'Hostel gate will close at 10:00 PM daily.', '2026-04-10 19:30:00', 1, NULL),
+
+('Booking Confirmation', 'Your bed booking has been confirmed successfully.', '2026-01-02 12:15:00', 1, 1);
+
+
+SELECT full_name, father_name, phone_number FROM 
+students
+WHERE full_name LIKE "%Ali%";
+
+SELECT * FROM students;
+
+
+SELECT full_name, father_name, phone_number, payments_history.*  FROM 
+students
+LEFT JOIN payments_history
+ON students.student_id = payments_history.payment_id;
+
+
+
+
+
+
+
