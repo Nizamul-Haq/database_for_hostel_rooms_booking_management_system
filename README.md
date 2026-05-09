@@ -1,0 +1,2 @@
+# database_for_hostel_rooms_booking_management_system
+Hostel Room Management Database System is a relational database project designed to manage hostel operations efficiently. It stores and organizes student records, room details, bookings, and payment history. The database supports tracking room availability, assigning students to rooms, and maintaining administrative control for hostel management.
